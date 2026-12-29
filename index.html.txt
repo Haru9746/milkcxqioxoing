@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-color-theme="black-white">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>传讯</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/localforage/1.10.0/localforage.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <link rel="stylesheet" href="css/styles.css">
+    <style id="css-live-preview-style"></style>
+    <style>
+        #group-chat-btn,#immersive-exit-btn,#collapsed-extras-panel,#collapse-expand-btn,#batch-btn,#batch-btn-extra,#batch-preview,#immersive-toggle,#bottom-collapse-cs-toggle{display:none!important}
+        #survey-modal .modal-input,#survey-modal .modal-textarea{margin-bottom:10px}
+    </style>
+</head>
+<body>
+    <div class="welcome-animation" id="welcome-animation">
+        <div class="stars-container" id="stars-container"></div>
+        <div class="welcome-particles" id="welcome-particles"></div>
+        <div class="welcome-content-wrapper">
+            <div class="logo-tech-container">
+                <div class="logo-circle-outer"></div>
+                <div class="logo-circle-inner"></div>
+                <div class="logo-icon-main"><i class="fas fa-satellite-dish"></i></div>
+            </div>
+            <div class="text-tech-container">
+                <div class="welcome-title-glitch" id="welcome-title-glitch">传讯</div>
+                <div class="welcome-subtitle-scramble" id="welcome-subtitle-scramble">正在连接...</div>
+            </div>
+            <div class="loader-tech"><div class="loader-tech-bar" id="loader-tech-bar"></div></div>
+        </div>
+    </div>
+
+    <div class="header">
+        <div class="header-motto"></div>
+        <div class="header-inner">
+            <div class="user-info">
+                <div id="partner-name" class="username">梦角</div>
+                <div id="partner-avatar-container" class="avatar-container"><div class="avatar" id="partner-avatar"><i class="fas fa-user"></i></div></div>
+                <div class="status" id="partner-status"><span>在线</span></div>
+            </div>
+            <div class="header-actions">
+                <button id="session-manager-btn" class="action-btn" title="会话管理"><i class="fas fa-comments"></i></button>
+                <button id="theme-toggle" class="action-btn" title="切换主题"><i class="fas fa-moon"></i></button>
+                <button id="settings-btn" class="action-btn" title="设置"><i class="fas fa-cog"></i></button>
+            </div>
+            <div class="user-info">
+                <div class="username" id="my-name">我</div>
+                <div id="my-avatar-container" class="avatar-container"><div class="avatar" id="my-avatar"><i class="fas fa-user"></i></div></div>
+                <div class="status" id="my-status-container"><span id="my-status-text">在线</span></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-chat-area">
+        <div class="chat-container" id="chat-container"></div>
+        <div class="empty-state" id="empty-state" style="display:none;"><p>说点什么，让对话开始吧</p></div>
+        <div id="typing-indicator-wrapper"><div class="typing-indicator" id="typing-indicator"><span class="typing-indicator-label" id="typing-indicator-label"></span></div></div>
+    </div>
+
+    <div class="input-area-wrapper">
+        <div id="reply-preview-container"></div>
+        <div class="input-area">
+            <button class="attachment-btn input-btn" id="attachment-btn" title="发送图片"><i class="fas fa-image"></i></button>
+            <button class="combo-btn input-btn" id="combo-btn" title="表情 & 拍一拍"><i class="fas fa-laugh-beam"></i></button>
+            <textarea class="message-input" id="message-input" placeholder="" rows="1"></textarea>
+            <div class="input-buttons">
+                <button class="continue-btn input-btn" id="continue-btn"><i class="fas fa-ellipsis-h"></i></button>
+                <button class="send-btn input-btn" id="send-btn"><i class="fas fa-paper-plane"></i></button>
+                <div class="sticker-picker-popover" id="user-sticker-picker">
+                    <div class="combo-tabs-header">
+                        <button class="combo-tab-btn active" data-tab="my-sticker">我</button>
+                        <button class="combo-tab-btn" data-tab="partner-sticker">对方</button>
+                        <button class="combo-tab-btn" data-tab="poke">拍一拍</button>
+                    </div>
+                    <div class="combo-content-area" id="combo-content-area"></div>
+                </div>
+            </div>
+            <input type="file" id="image-input" class="file-input" accept="image/*">
+        </div>
+    </div>
+
+    <!-- 基础弹窗 -->
+    <div class="modal" id="edit-modal"><div class="modal-content"><div class="modal-title"><span id="edit-modal-title">修改昵称</span></div><input type="text" class="modal-input" id="name-input"><div class="modal-buttons"><button class="modal-btn modal-btn-secondary" id="cancel-edit">取消</button><button class="modal-btn modal-btn-primary" id="save-name" disabled>保存</button></div></div></div>
+
+    <div class="modal" id="avatar-modal"><div class="modal-content"><div class="modal-title"><span id="avatar-modal-title">上传头像</span></div><input type="file" class="modal-input" id="avatar-input" accept="image/*"><div class="modal-buttons"><button class="modal-btn modal-btn-secondary" id="cancel-avatar">取消</button><button class="modal-btn modal-btn-primary" id="save-avatar">保存</button></div></div></div>
+
+    <div class="modal" id="poke-modal"><div class="modal-content"><div class="modal-title"><span>拍一拍</span></div><input type="text" class="modal-input" id="poke-input"><div class="modal-buttons"><input type="checkbox" id="poke-save-to-library"><label for="poke-save-to-library">保存到拍一拍库</label><button class="modal-btn modal-btn-secondary" id="cancel-poke">取消</button><button class="modal-btn modal-btn-primary" id="send-poke">发送</button></div></div></div>
+
+    <div class="modal" id="envelope-modal"><div class="modal-content"><div class="modal-title"><span>信封投递</span></div><div id="env-outbox-section"><div id="env-outbox-list"></div></div><div id="env-inbox-section" style="display:none;"><div id="env-inbox-list"></div></div><div id="env-compose-form" style="display:none;"><textarea id="envelope-input"></textarea><input type="checkbox" id="env-send-to-chat"><label for="env-send-to-chat">同时发送到聊天记录</label><input type="number" id="env-custom-reply-seconds" value="36000" min="5"><button class="modal-btn modal-btn-primary" id="send-envelope">封 · 寄出</button></div><button class="modal-btn modal-btn-primary" id="new-envelope-btn">提笔写信</button><button class="modal-btn modal-btn-secondary" id="cancel-envelope">关闭</button></div></div>
+
+    <div class="modal" id="group-chat-modal"><div class="modal-content"><div class="modal-title"><span>群聊设置</span></div></div></div>
+
+    <div class="modal" id="settings-modal"><div class="modal-content"><div class="modal-title"><span>设置</span></div><div class="settings-grid"><div class="settings-card" id="appearance-settings">外观设置</div><div class="settings-card" id="chat-settings">聊天设置</div><div class="settings-card" id="advanced-settings">高级功能</div><div class="settings-card" id="data-settings">数据管理</div></div><div class="modal-buttons"><button class="modal-btn modal-btn-secondary" id="cancel-settings">关闭</button></div></div></div>
+
+    <div class="modal" id="appearance-modal"><div class="modal-content"><div class="modal-title"><span>外观设置</span></div><div id="appearance-nav-grid"><div class="settings-card" onclick="showAppearancePanel('theme')">主题配色</div><div class="settings-card" onclick="showAppearancePanel('font-bg')">背景 & 字体</div><div class="settings-card" onclick="showAppearancePanel('bubble-css')">气泡 & CSS</div><div class="settings-card" onclick="showAppearancePanel('avatar')">聊天头像</div></div><div id="appearance-panel-container" style="display:none;"><div id="appearance-panel-theme" class="appearance-sub-panel"></div><div id="appearance-panel-font" class="appearance-sub-panel"><input type="text" id="custom-font-url" class="modal-input"><button id="apply-font-btn">应用</button><input type="file" id="font-file-upload" accept=".ttf,.otf,.woff,.woff2" style="display:none;"><button id="upload-font-btn">上传字体</button></div><div id="appearance-panel-background" class="appearance-sub-panel"><input type="file" id="bg-gallery-input" accept="image/*" style="display:none;"><div id="background-gallery-list"></div></div></div><div class="modal-buttons"><button class="modal-btn modal-btn-secondary" id="close-appearance">关闭</button></div></div></div>
+
+    <div class="modal" id="chat-modal"><div class="modal-content"><div class="cs-header"><div class="cs-tabs" id="cs-tabs"><button class="cs-tab active" data-panel="cs-panel-chat" onclick="switchCsTab(this)">功能</button><button class="cs-tab" data-panel="cs-panel-rhythm" onclick="switchCsTab(this)">节奏</button><button class="cs-tab" data-panel="cs-panel-sound" onclick="switchCsTab(this)">音效</button><button class="cs-tab" data-panel="cs-panel-display" onclick="switchCsTab(this)">显示</button></div></div><div class="cs-panels"><div class="cs-panel active" id="cs-panel-chat"><div class="setting-pill-row" id="reply-toggle"><span class="setting-pill-label">引用回复</span></div><div class="setting-pill-row" id="read-receipts-toggle"><span class="setting-pill-label">已读回执</span></div><div class="setting-pill-row" id="read-no-reply-toggle"><span class="setting-pill-label">已读不回</span></div><div class="setting-pill-row" id="typing-indicator-toggle"><span class="setting-pill-label">正在输入</span></div></div><div class="cs-panel" id="cs-panel-rhythm"><input type="range" id="reply-delay-min-slider" min="0" max="600000"><input type="range" id="reply-delay-max-slider" min="0" max="600000"><input type="number" id="reply-delay-min-input" value="3000"><input type="number" id="reply-delay-max-input" value="7000"><div class="setting-pill-row" id="auto-send-toggle">主动发消息</div><input type="range" id="auto-send-slider"><div class="setting-pill-row" id="emoji-mix-toggle">表情混入消息</div></div><div class="cs-panel" id="cs-panel-sound"><div class="setting-pill-row" id="sound-toggle">开启音效</div><input type="range" id="sound-volume-slider"><select id="sound-my-send-preset"></select><input type="text" id="sound-my-send-custom-url"><button id="upload-sound-my-send-btn">上传</button><input type="file" id="upload-sound-my-send-file" accept="audio/*" style="display:none;"><div class="setting-pill-row" id="keepalive-audio-toggle" onclick="window._toggleKeepaliveAudio && window._toggleKeepaliveAudio()">后台保活</div></div><div class="cs-panel" id="cs-panel-display"><div class="setting-pill-row" id="header-opacity-toggle" onclick="window._toggleHeaderOpacity && window._toggleHeaderOpacity()">顶部栏常驻清晰</div></div></div><div class="cs-footer"><button class="modal-btn modal-btn-secondary" id="close-chat">关闭</button></div></div></div>
+
+    <div class="modal" id="advanced-modal"><div class="modal-content"><div class="modal-title"><span>高级功能</span></div><div class="settings-item-list"><div class="settings-item" id="custom-replies-function">自定义回复</div><div class="settings-item" id="music-player-toggle">悬浮音乐播放器</div><div class="settings-item" id="stats-function">消息统计</div><div class="settings-item" id="decision-function">问卷</div><div class="settings-item" id="fortune-lenormand-function">运势 · 占卜</div><div class="settings-item" id="anniversary-function">重要日</div><div class="settings-item" id="mood-function">心晴手账</div><div class="settings-item" id="envelope-function">信封投递</div></div><div class="modal-buttons"><button class="modal-btn modal-btn-secondary" id="close-advanced">关闭</button></div></div></div>
+
+    <div class="modal" id="data-modal"><div class="modal-content"></div></div>
+
+    <div class="modal" id="session-modal"><div class="modal-content"><div class="modal-title"><span>会话管理</span></div><div id="session-list"></div><div class="modal-buttons"><button class="modal-btn modal-btn-primary" id="create-new-session">新建会话</button><button class="modal-btn modal-btn-secondary" id="create-new-group-btn">新建群聊</button><button class="modal-btn modal-btn-secondary" id="cancel-session">关闭</button></div></div></div>
+
+    <div class="modal" id="custom-replies-modal"><div class="modal-content"><div class="modal-title"><span id="cr-modal-title">回复库管理</span></div><div id="batch-ops-toolbar"></div><div id="cr-sub-tabs"></div><div id="custom-replies-list" class="content-list-area"></div><div class="modal-buttons"><button class="modal-btn modal-btn-primary" id="add-custom-reply">新增</button><button class="modal-btn modal-btn-secondary" id="close-custom-replies">关闭</button></div></div></div>
+
+    <div class="modal" id="mood-modal"><div class="modal-content"><div class="modal-title"><span>心晴手帐</span></div><div id="mood-calendar-view"><div id="calendar-month-label"></div><div id="calendar-grid"></div></div><div id="mood-stats-view" style="display:none;"><div id="mood-stats-container"></div></div><div id="mood-trash-view" style="display:none;"><div id="mood-trash-list"></div></div><div class="modal-buttons"><button class="modal-btn modal-btn-secondary" id="mood-export-btn">导出</button><button class="modal-btn modal-btn-secondary" id="mood-import-btn">导入</button><input type="file" id="mood-import-file-input" style="display:none;"><button class="modal-btn modal-btn-secondary" id="close-mood">关闭</button></div></div></div>
+
+    <script src="js/config.js"></script>
+    <script src="js/state.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/backup-engine.js"></script>
+    <script src="js/core.js"></script>
+    <script src="js/games.js"></script>
+    <script src="js/mood.js"></script>
+    <script src="js/envelope.js"></script>
+    <script src="js/group-chat.js"></script>
+    <script src="js/reply-library.js"></script>
+    <script src="js/theme-editor.js"></script>
+    <script src="js/features.js"></script>
+    <script src="js/call.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/listeners.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
